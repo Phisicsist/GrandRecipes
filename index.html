@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F0E8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Семейные рецепты</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <h1>Семейные рецепты</h1>
+    <div class="top-actions">
+      <button id="settings-open" class="top-btn" aria-label="Настройки">⚙</button>
+      <button id="add-open" class="top-btn" aria-label="Добавить рецепт">+</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <input type="search" id="search" class="search" placeholder="Найти рецепт">
+
+    <div id="categories" class="categories"></div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="all">Все</button>
+      <button class="tab" data-tab="fav">Избранное</button>
+    </div>
+
+    <ul id="recipe-list" class="recipe-list"></ul>
+    <p id="empty-msg" class="empty" hidden>Рецептов пока нет</p>
+  </main>
+
+  <!-- Экран рецепта -->
+  <div id="view" class="view" hidden>
+    <header class="view-header">
+      <button id="view-back" class="back-btn" aria-label="Назад">←</button>
+      <h2 id="view-title">Название</h2>
+      <div class="view-actions">
+        <button id="view-fav" class="icon-btn" aria-label="В избранное">☆</button>
+        <button id="view-share" class="icon-btn" aria-label="Поделиться">↗</button>
+        <button id="view-edit" class="icon-btn" aria-label="Редактировать">✎</button>
+        <button id="view-delete" class="icon-btn" aria-label="Удалить">🗑</button>
+      </div>
+    </header>
+
+    <div class="view-body">
+      <section>
+        <h3 class="block-title">Ингредиенты</h3>
+        <div class="servings">
+          <span>Порций:</span>
+          <button id="serv-minus" class="serv-btn">−</button>
+          <span id="serv-count">4</span>
+          <button id="serv-plus" class="serv-btn">+</button>
+        </div>
+        <ul id="view-ingredients" class="ingredients"></ul>
+      </section>
+
+      <section>
+        <h3 class="block-title">Приготовление</h3>
+        <div class="step-nav">
+          <button id="step-prev" class="step-btn">←</button>
+          <span id="step-counter" class="step-counter">1 / 1</span>
+          <button id="step-next" class="step-btn">→</button>
+        </div>
+        <div id="step-text" class="step-text"></div>
+        <div id="timer-box" class="timer-box" hidden>
+          <div id="timer-display" class="timer-display">00:00</div>
+          <button id="timer-toggle" class="timer-btn">Старт</button>
+        </div>
+      </section>
+
+      <section class="total-timer-section">
+        <h3 class="block-title">Таймер рецепта</h3>
+        <div class="timer-box">
+          <div class="total-timer-controls">
+            <button id="total-timer-minus" class="serv-btn" aria-label="Минус">−</button>
+            <div id="total-timer-display" class="timer-display">00:00</div>
+            <button id="total-timer-plus" class="serv-btn" aria-label="Плюс">+</button>
+          </div>
+          <div class="total-timer-actions">
+            <button id="total-timer-toggle" class="timer-btn">Старт</button>
+            <button id="total-timer-reset" class="timer-reset-btn">Сброс</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Модалка рецепта -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card">
+      <h2 id="modal-title">Новый рецепт</h2>
+
+      <label class="field">
+        <span>Название</span>
+        <input type="text" id="r-name" placeholder="Например, Борщ">
+      </label>
+
+      <label class="field">
+        <span>Категория</span>
+        <select id="r-category">
+          <option value="">Без категории</option>
+          <option value="Супы">Супы</option>
+          <option value="Вторые">Вторые</option>
+          <option value="Выпечка">Выпечка</option>
+          <option value="Салаты">Салаты</option>
+          <option value="Заготовки">Заготовки</option>
+          <option value="Десерты">Десерты</option>
+          <option value="Горячие блюда">Горячие блюда</option>
+          <option value="Закуски">Закуски</option>
+          <option value="Торты">Торты</option>
+          <option value="Пироги">Пироги</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Порций по умолчанию</span>
+        <input type="number" id="r-servings" min="1" value="4">
+      </label>
+
+      <label class="field">
+        <span>Ингредиенты (по одному на строку)</span>
+        <textarea id="r-ingredients" rows="4" placeholder="Свёкла — 1 шт&#10;Капуста — 200 г"></textarea>
+      </label>
+
+      <label class="field">
+        <span>Шаги (по одному на строку; время: «5 мин | Порезать овощи»)</span>
+        <textarea id="r-steps" rows="6" placeholder="Порезать овощи&#10;10 мин | Варить бульон"></textarea>
+      </label>
+
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn-secondary">Отмена</button>
+        <button id="modal-save" class="btn-primary">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка настроек -->
+  <div id="settings" class="modal" hidden>
+    <div class="modal-card">
+      <h2>Настройки</h2>
+
+      <div class="settings-row">
+        <span>Размер шрифта</span>
+        <div class="font-scale">
+          <button id="font-minus" class="serv-btn">A−</button>
+          <span id="font-value">100%</span>
+          <button id="font-plus" class="serv-btn">A+</button>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <span>Тёмная тема</span>
+        <button id="theme-toggle" class="toggle-btn">Выкл</button>
+      </div>
+
+      <div class="settings-row">
+        <span>Данные</span>
+        <div class="data-actions">
+          <button id="export-btn" class="btn-secondary">Экспорт</button>
+          <button id="import-btn" class="btn-secondary">Импорт</button>
+          <input type="file" id="import-input" accept="application/json" hidden>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="settings-close" class="btn-primary">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
