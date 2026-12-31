@@ -122,7 +122,7 @@ async function loadFromFile() {
 
 async function loadPhotosFromFile() {
   try {
-    const res = await fetch('photos.json');
+    const res = await fetch('photos.json', { cache: 'no-store' });
     if (!res.ok) return;
     const data = await res.json();
     if (data && typeof data === 'object') filePhotos = data;
